@@ -7,9 +7,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `CLAUDE.md` — a contributor and agent entry point: the invariants that must not be broken, the test
+  harness contract, the measured mutation table, the bounds that are decisions rather than gaps, and
+  which changes need a human decision instead of an edit.
+
+### Changed
+
+- Project URLs point at the repository now that the host is settled, replacing the `OWNER`
+  placeholders.
+
 ## [0.1.0] — unreleased
 
-First cut. Not published to PyPI; the distribution name and host are not yet decided.
+First cut. Not published to PyPI, and the distribution name has not been checked for availability
+there.
 
 ### Added
 
@@ -52,5 +64,5 @@ asserted as expected behaviour in the suite, and explained in `docs/design.md`.
   collaborator.
 - Running under `dmypy` is untested and unclaimed.
 
-[Unreleased]: https://github.com/OWNER/dependency-injector-mypy-plugin/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/OWNER/dependency-injector-mypy-plugin/releases/tag/v0.1.0
+[Unreleased]: https://github.com/JanSurft/python-dependency-injector-mypy-plugin/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/JanSurft/python-dependency-injector-mypy-plugin/releases/tag/v0.1.0

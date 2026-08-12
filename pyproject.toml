@@ -35,9 +35,9 @@ requires-python = ">=3.10"
 dependencies = ["mypy>=1.18"]
 
 [project.urls]
-Changelog = "https://github.com/OWNER/dependency-injector-mypy-plugin/blob/main/CHANGELOG.md"
-Documentation = "https://github.com/OWNER/dependency-injector-mypy-plugin/blob/main/docs/design.md"
-Homepage = "https://github.com/OWNER/dependency-injector-mypy-plugin"
+Changelog = "https://github.com/JanSurft/python-dependency-injector-mypy-plugin/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/JanSurft/python-dependency-injector-mypy-plugin/blob/main/docs/design.md"
+Homepage = "https://github.com/JanSurft/python-dependency-injector-mypy-plugin"
 
 # `dependency-injector` is a TEST dependency, never a runtime one: the plugin does not import it,
 # it only knows two fullname strings. The pin matches the version the plugin was measured against.
