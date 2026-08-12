@@ -1,0 +1,78 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dependency-injector-mypy-plugin"
+version = "0.1.0"
+description = "Mypy plugins that statically type-check dependency-injector's wiring, keywords included"
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "Jan Hermes", email = "hermes@amicab.de" }]
+keywords = ["mypy", "mypy-plugin", "dependency-injector", "dependency-injection", "typing"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Plugins",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Typing :: Typed",
+]
+
+# The plugin runs inside *mypy's* interpreter, so it must not impose a consumer's application
+# floor on them. 3.10 is what `zip(..., strict=True)` in `_wiring_signature` requires, and it is
+# measured against the Python matrix rather than assumed.
+requires-python = ">=3.10"
+
+# Measured, not chosen: all ten internal mypy declarations this plugin touches are byte-identical
+# from 1.18.1 to 2.3.0, and `CheckerPluginInterface.fail` is the one that moved below 1.18 (it
+# gained a positional-only `ctx` and an `ErrorInfo | None` return there). See docs/design.md.
+dependencies = ["mypy>=1.18"]
+
+[project.urls]
+Changelog = "https://github.com/OWNER/dependency-injector-mypy-plugin/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/OWNER/dependency-injector-mypy-plugin/blob/main/docs/design.md"
+Homepage = "https://github.com/OWNER/dependency-injector-mypy-plugin"
+
+# `dependency-injector` is a TEST dependency, never a runtime one: the plugin does not import it,
+# it only knows two fullname strings. The pin matches the version the plugin was measured against.
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.9", "dependency-injector==4.49.1"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dependency_injector_mypy_plugin"]
+
+[tool.mypy]
+# 3.10 is the declared floor, so the plugin's own source is checked at it rather than at whatever
+# interpreter happens to run the checker.
+python_version = "3.10"
+strict = true
+files = ["src", "tests"]
+# `tests/fixtures`, `tests/configs` and `tests/canary` are input DATA for the suite, not code that
+# is meant to type-check: every fixture carries a deliberate mistake, and the canary carries a
+# `type: ignore` that is only used when the plugin is live.
+exclude = "^tests/(fixtures|configs|canary)/"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+# The fixtures are deliberately wrong code checked by a subprocess; linting them is meaningless.
+extend-exclude = ["tests/fixtures", "tests/canary"]
+
+[tool.ruff.lint]
+# E501 is deliberately absent: `ruff format` owns line length, and a formatter and a linter
+# arguing about the same line is a fight nobody wins.
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "C4", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff.lint.isort]
+# `conftest` is this suite's own module, imported by every test module in it.
+known-first-party = ["dependency_injector_mypy_plugin", "conftest"]

@@ -1,0 +1,90 @@
+name: CI
+
+# No secrets, no publish job, and no step that writes anywhere outside the runner. Publishing and
+# hosting are decisions this workflow deliberately does not make.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The version the plugin was measured against, used wherever a leg is not varying it.
+  DEPENDENCY_INJECTOR: dependency-injector==4.49.1
+
+jobs:
+  lint:
+    name: lint and self-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install
+        run: |
+          uv venv
+          uv pip install -e .
+          uv pip install --group dev
+      - name: ruff check
+        run: uv run ruff check --no-cache .
+      - name: ruff format
+        run: uv run ruff format --check --no-cache .
+      - name: The plugin's own source, and the suite's, under --strict
+        run: uv run mypy --no-incremental
+
+  mypy-matrix:
+    # §6.12 — every mypy from the declared floor to the newest measured release. Per leg: the plugin
+    # loads, does not crash, the correct container stays clean, the decisive check reports every
+    # diagnostic, the canary is clean when live, the ten internal declarations are what the plugin
+    # was measured against, and the plugin's own source self-checks.
+    name: mypy ${{ matrix.mypy }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mypy: ["1.18.1", "1.18.2", "1.19.1", "1.20.2", "2.0.0", "2.1.0", "2.2.0", "2.3.0"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install, pinning the mypy under test last so nothing re-resolves it
+        run: |
+          uv venv --python 3.13
+          uv pip install -e .
+          uv pip install pytest ruff "$DEPENDENCY_INJECTOR"
+          uv pip install "mypy==${{ matrix.mypy }}"
+          uv run mypy --version
+      - name: Conformance suite
+        run: uv run pytest -q
+
+  python-matrix:
+    # §8 — the declared `requires-python` range. The plugin runs inside mypy's interpreter, so this
+    # is the axis that decides whether the floor in pyproject.toml is real. Both ends of the mypy
+    # range are exercised, because a version floor and a Python floor can interact.
+    name: python ${{ matrix.python }} / mypy ${{ matrix.mypy }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+        mypy: ["1.18.1", "2.3.0"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: |
+          uv venv --python ${{ matrix.python }}
+          uv pip install -e .
+          uv pip install pytest ruff "$DEPENDENCY_INJECTOR"
+          uv pip install "mypy==${{ matrix.mypy }}"
+          uv run python --version
+          uv run mypy --version
+      - name: Conformance suite
+        run: uv run pytest -q

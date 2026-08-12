@@ -1,0 +1,23 @@
+# Virtual environments — the suite's own, and any throwaway matrix leg that lands here by mistake
+.venv/
+venv/
+.matrix-venvs/
+
+# Python bytecode. A checked-in fixture tree must never accumulate one of these: the suite copies
+# every fixture into a tmp_path before mypy sees it, precisely so it cannot.
+__pycache__/
+*.py[cod]
+
+# Tool caches. Every mypy invocation in the suite passes its own --cache-dir under tmp_path, so a
+# .mypy_cache here would mean something ran outside the harness.
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Build artefacts
+build/
+dist/
+*.egg-info/
+
+# Verbatim evidence written by `pytest --evidence-dir=...`
+evidence/
